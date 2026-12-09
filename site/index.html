@@ -1,0 +1,1093 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VanshCard: how far has your family spread?</title>
+  <meta name="description" content="Map your family's footprint across India and the world in 30 seconds. Get your score in sq. km, then get the family group to stretch it. No sign-up." />
+  <meta name="theme-color" content="#7D1920" />
+
+  <!-- Link preview (WhatsApp, Instagram, X). If the site address changes, update the three full URLs below. -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="How far has your family spread?" />
+  <meta property="og:description" content="Map your family's footprint in sq. km. Add your city, stretch the map, beat other families. 30 seconds, no sign-up." />
+  <meta property="og:url" content="https://silent-wildflower-f6fd.chinni070707-bfd.workers.dev/" />
+  <meta property="og:image" content="https://silent-wildflower-f6fd.chinni070707-bfd.workers.dev/og.png" />
+  <meta name="twitter:image" content="https://silent-wildflower-f6fd.chinni070707-bfd.workers.dev/og.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+
+  <!-- Analytics: paste your snippet here (Cloudflare Web Analytics, Plausible or GA).
+       Share buttons call track('share_invite') etc., which forward to gtag/plausible if present. -->
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Serif+Devanagari:wght@700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg: #F4EFE6; --paper: #FBF7EE; --ink: #291D18; --muted: #6B5E55;
+      --maroon: #7D1920; --maroon-d: #4A1216; --gold: #C59B27; --line: #E3D3AE;
+      --wa: #128C7E; --wa-d: #0C6B60;
+    }
+    * { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; }
+    body {
+      margin: 0; background: var(--bg); color: var(--ink);
+      font: 16px/1.45 Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    }
+    button, input, select { font: inherit; color: inherit; }
+    button { cursor: pointer; }
+    .serif { font-family: 'Playfair Display', Georgia, serif; }
+
+    header {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 10px 16px; background: var(--paper); border-bottom: 1px solid var(--line);
+    }
+    .brand { display: flex; align-items: baseline; gap: 8px; }
+    .brand b { font: 700 22px 'Playfair Display', Georgia, serif; color: var(--maroon-d); }
+    .brand span { font: 700 12px 'Noto Serif Devanagari', serif; color: var(--maroon); }
+    #card-switch { max-width: 46vw; padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; background: #fff; font-size: 13px; }
+
+    main { max-width: 1080px; margin: 0 auto; padding: 16px; display: grid; gap: 16px; }
+    @media (min-width: 900px) {
+      main { grid-template-columns: minmax(0, 1fr) 440px; align-items: start; gap: 28px; padding: 28px 20px; }
+      #stage { position: sticky; top: 16px; }
+    }
+
+    h1 { font: 700 30px/1.15 'Playfair Display', Georgia, serif; color: var(--maroon-d); margin: 0 0 6px; }
+    @media (min-width: 900px) { h1 { font-size: 40px; } }
+    .lede { margin: 0; color: var(--muted); font-size: 15px; }
+
+    .callout {
+      background: var(--maroon); color: #FDF3D7; border-radius: 14px; padding: 14px 16px;
+      border: 1px solid rgba(197,155,39,.6);
+    }
+    .callout h1 { color: #fff; font-size: 26px; }
+    .callout p { margin: 0; font-size: 15px; }
+    .callout b { color: #FDE68A; }
+
+    .panel { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 16px; margin-top: 14px; }
+    label { display: block; font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: 0 0 5px; }
+    .field { margin-bottom: 14px; position: relative; }
+    input[type=text] {
+      width: 100%; padding: 12px 14px; border: 1.5px solid var(--line); border-radius: 12px;
+      background: var(--paper); font-size: 16px; outline: none;
+    }
+    input[type=text]:focus { border-color: var(--gold); background: #fff; }
+    .hint { font-size: 12.5px; color: var(--muted); margin-top: 5px; }
+
+    .ac {
+      position: absolute; left: 0; right: 0; top: 100%; z-index: 20; margin-top: 4px;
+      background: #fff; border: 1px solid var(--line); border-radius: 12px; overflow: hidden;
+      box-shadow: 0 10px 28px rgba(60,20,10,.16);
+    }
+    .ac[hidden] { display: none; }
+    .ac button {
+      display: flex; width: 100%; justify-content: space-between; gap: 10px; align-items: baseline;
+      padding: 11px 14px; border: 0; background: #fff; text-align: left; border-bottom: 1px solid #F3EBD8;
+    }
+    .ac button:last-child { border-bottom: 0; }
+    .ac button.on, .ac button:hover { background: #FBF1D6; }
+    .ac b { font-weight: 600; }
+    .ac small { color: var(--muted); font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .ac .none { padding: 11px 14px; font-size: 13.5px; color: var(--muted); }
+
+    #rows { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+    #rows li {
+      display: grid; grid-template-columns: minmax(0, auto) minmax(90px, 1fr) auto; gap: 8px; align-items: center;
+      padding: 8px 8px 8px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--paper);
+    }
+    #rows .city { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 42vw; }
+    #rows .city small { display: block; font-weight: 400; font-size: 11.5px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; }
+    #rows input { padding: 8px 10px; font-size: 14px; border-radius: 9px; background: #fff; }
+    #rows .x { border: 0; background: none; color: #A0938A; font-size: 20px; line-height: 1; padding: 6px 8px; border-radius: 8px; }
+    #rows .x:hover { background: #F9E3E3; color: #B42318; }
+
+    .nudge {
+      margin-top: 12px; padding: 11px 13px; border-radius: 12px; font-size: 14px;
+      background: #FBF1D6; border: 1px dashed var(--gold); color: #5A3D08;
+    }
+    .nudge b { color: var(--maroon-d); }
+    .bar { height: 7px; border-radius: 99px; background: #EBDDB8; overflow: hidden; margin-top: 8px; }
+    .bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--gold), var(--maroon)); border-radius: 99px; transition: width .5s; }
+
+    .win { margin-top: 12px; padding: 13px; border-radius: 12px; background: #E8F5EE; border: 1px solid #9FD3B8; font-size: 14.5px; }
+    .win b { color: #0B5D44; }
+    .versus { margin-top: 14px; padding: 13px; border-radius: 14px; background: #fff; border: 1.5px solid var(--maroon); font-size: 14.5px; position: relative; }
+    .versus .close { position: absolute; top: 4px; right: 6px; border: 0; background: none; font-size: 18px; color: var(--muted); }
+    [hidden] { display: none !important; }
+
+    #poster {
+      display: block; width: 100%; height: auto; aspect-ratio: 1080 / 1350; border-radius: 14px;
+      box-shadow: 0 12px 34px rgba(60,20,10,.2); background: var(--paper);
+    }
+    .actions { display: grid; gap: 8px; margin-top: 12px; }
+    .btn {
+      display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%;
+      padding: 14px 16px; border-radius: 14px; border: 0; font-weight: 700; font-size: 16px;
+    }
+    .btn.wa { background: var(--wa); color: #fff; }
+    .btn.wa:hover { background: var(--wa-d); }
+    .btn.alt { background: var(--maroon); color: #FDE68A; }
+    .btn.alt:hover { background: var(--maroon-d); }
+    .btn small { display: block; font-weight: 500; font-size: 12px; opacity: .88; }
+    .btn .col { text-align: left; line-height: 1.2; }
+    .links { display: flex; gap: 8px; }
+    .links button { flex: 1; padding: 10px; border-radius: 12px; border: 1px solid var(--line); background: #fff; font-size: 13.5px; font-weight: 600; }
+    .links button:hover { border-color: var(--gold); }
+    @media (max-width: 899px) {
+      .actions { position: sticky; bottom: 0; padding: 10px 0 12px; background: linear-gradient(to top, var(--bg) 82%, rgba(244,239,230,0)); z-index: 10; }
+    }
+
+    footer { max-width: 1080px; margin: 0 auto; padding: 8px 16px 28px; font-size: 12px; color: var(--muted); }
+    footer a { color: inherit; }
+    .textbtn { border: 0; background: none; padding: 0; color: var(--maroon); font-weight: 600; text-decoration: underline; font-size: 13px; }
+
+    #toast {
+      position: fixed; left: 50%; bottom: 96px; transform: translate(-50%, 16px); z-index: 50;
+      max-width: min(92vw, 440px); padding: 12px 16px; border-radius: 12px; background: #23160F; color: #FFF4D6;
+      font-size: 14px; font-weight: 500; opacity: 0; pointer-events: none; transition: opacity .25s, transform .25s; text-align: center;
+    }
+    #toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+    body.poster-only header, body.poster-only footer, body.poster-only #panel, body.poster-only .actions { display: none; }
+    body.poster-only main { display: block; padding: 0; max-width: none; }
+    body.poster-only #poster { border-radius: 0; box-shadow: none; width: 100vw; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand"><b>VanshCard</b><span>वंशवृक्ष</span></div>
+    <select id="card-switch" hidden aria-label="Switch family card"></select>
+  </header>
+
+  <main>
+    <section id="panel">
+      <div id="hero">
+        <h1>How far has your family spread?</h1>
+        <p class="lede">Add your native place and the cities your family lives in. Get your family's footprint in sq.&nbsp;km, then send it to the family group to stretch it. No sign-up.</p>
+      </div>
+      <div id="invite-banner" class="callout" hidden></div>
+      <div id="rival-banner" class="callout" hidden></div>
+
+      <div class="panel">
+        <div class="field">
+          <label for="in-family">Family name</label>
+          <input id="in-family" type="text" maxlength="40" autocomplete="off" placeholder="e.g. Iyer, Sharma, D'Souza" />
+        </div>
+        <div class="field">
+          <label for="in-native">Native place</label>
+          <input id="in-native" type="text" autocomplete="off" placeholder="Where the family comes from" />
+          <div class="ac" id="ac-native" hidden></div>
+        </div>
+        <div class="field" style="margin-bottom:10px">
+          <label for="in-city" id="city-label">Where does the family live now?</label>
+          <input id="in-city" type="text" autocomplete="off" placeholder="Type a city: Mumbai, Leh, Dubai, New Jersey..." />
+          <div class="ac" id="ac-city" hidden></div>
+          <div class="hint">Pick a city to add it. Any town in India, or a city abroad.</div>
+        </div>
+        <ul id="rows"></ul>
+        <div id="win" class="win" hidden></div>
+        <div id="nudge" class="nudge"></div>
+      </div>
+
+      <div id="versus" class="versus" hidden></div>
+    </section>
+
+    <section id="stage">
+      <canvas id="poster" width="1080" height="1350" role="img" aria-label="Family footprint poster"></canvas>
+      <div class="actions">
+        <button class="btn wa" id="btn-invite">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.200 8.200 0 0 1-4.200-1.150l-.3-.18-3 .78.8-2.900-.2-.3A8.200 8.200 0 1 1 12 20.200zm4.500-6.100c-.25-.12-1.460-.72-1.690-.8-.23-.090-.390-.120-.560.120-.160.250-.640.800-.780.970-.140.160-.290.180-.530.060a6.700 6.700 0 0 1-3.350-2.930c-.250-.440.250-.400.720-1.350.080-.160.040-.300-.020-.430-.060-.120-.560-1.340-.760-1.840-.200-.480-.400-.420-.560-.420h-.470a.900.900 0 0 0-.660.300c-.230.250-.860.840-.860 2.050s.880 2.380 1 2.540c.120.160 1.740 2.650 4.200 3.720 1.560.670 2.170.730 2.950.610.470-.070 1.460-.600 1.670-1.170.200-.580.200-1.070.140-1.170-.060-.110-.220-.170-.470-.290z"/></svg>
+          <span class="col">Send to the family group<small>Poster + a link where they add their city</small></span>
+        </button>
+        <button class="btn alt" id="btn-challenge">
+          <span class="col">Challenge another family<small>"Can your family beat our footprint?"</small></span>
+        </button>
+        <div class="links">
+          <button id="btn-download">Download poster</button>
+          <button id="btn-copy">Copy family link</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    No sign-up, no database. Your family's card lives only on your phone and in the link you share.
+    Place names from <a href="https://www.geonames.org/" rel="noopener">GeoNames</a> (CC BY 4.0). Map shapes from DataMeet and Natural Earth.
+    Footprint area is the shape drawn around your family's cities, an approximation for fun.
+    <button class="textbtn" id="btn-new" hidden>Start another family's card</button>
+  </footer>
+
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <script src="data.js"></script>
+  <script>
+  (function () {
+    'use strict';
+
+    var D = window.VC_DATA;
+    var $ = function (id) { return document.getElementById(id); };
+    var INDIA_AREA = 3287263, EARTH_R = 6371;
+    var STORE_KEY = 'vanshcard.v2';
+
+    // ------------------------------------------------------------------ places
+    var PLACES = [], BYKEY = new Map(), BYCODE = new Map();
+    var RENAME = { Darjiling: 'Darjeeling', Panjim: 'Panaji' };
+    var EXTRA = [['Kanyakumari', 'Tamil Nadu', 8.09, 77.54]];
+    var ALIASES = {
+      bangalore: 'Bengaluru', bombay: 'Mumbai', calcutta: 'Kolkata', madras: 'Chennai', gurgaon: 'Gurugram',
+      trivandrum: 'Thiruvananthapuram', calicut: 'Kozhikode', mysore: 'Mysuru', baroda: 'Vadodara',
+      allahabad: 'Prayagraj', banaras: 'Varanasi', benares: 'Varanasi', kashi: 'Varanasi', vizag: 'Visakhapatnam',
+      pondicherry: 'Puducherry', cochin: 'Kochi', mangalore: 'Mangaluru', belgaum: 'Belagavi', hubli: 'Hubballi',
+      trichy: 'Tiruchirappalli', poona: 'Pune', simla: 'Shimla', tanjore: 'Thanjavur', gauhati: 'Guwahati',
+      alleppey: 'Alappuzha', quilon: 'Kollam', trichur: 'Thrissur', palghat: 'Palakkad', bellary: 'Ballari',
+      gulbarga: 'Kalaburagi', shimoga: 'Shivamogga', tuticorin: 'Thoothukudi', panjim: 'Panaji',
+      'new york': 'New York City', nyc: 'New York City', 'cape comorin': 'Kanyakumari', pondy: 'Puducherry'
+    };
+
+    function norm(s) {
+      return String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+    }
+    function addPlace(name, admin, lat, lon, india) {
+      name = RENAME[name] || name;
+      var key = name + ', ' + admin;
+      if (BYKEY.has(key)) return;
+      var p = { name: name, admin: admin, lat: lat, lon: lon, india: india, key: key, q: norm(name), qa: norm(admin) };
+      PLACES.push(p); BYKEY.set(key, p);
+      // Short, stable 5-character code for links (a hash of the place key, so it survives data rebuilds).
+      var code = placeCode(key), salt = 0;
+      while (BYCODE.has(code)) code = placeCode(key + '#' + (++salt));
+      p.code = code; BYCODE.set(code, p);
+    }
+    function placeCode(str) {
+      var h = 2166136261;
+      for (var i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
+      return ('0000' + ((h >>> 0) % 60466176).toString(36)).slice(-5);
+    }
+    // One list, most populous first (Indian towns boosted), so search order is already a sensible ranking.
+    D.places.split(';').forEach(function (row) {
+      var p = row.split('|');
+      addPlace(p[0], D.labels[+p[1]], +p[2], +p[3], +p[1] < D.nIn);
+    });
+    EXTRA.forEach(function (e) { addPlace(e[0], e[1], e[2], e[3], true); });
+
+    function searchPlaces(text) {
+      var q = norm(text);
+      if (q.length < 2) return [];
+      var aliasNames = {};
+      Object.keys(ALIASES).forEach(function (a) {
+        if (a === q || (q.length >= 3 && a.indexOf(q) === 0)) aliasNames[norm(ALIASES[a])] = 1;
+      });
+      var exact = [], pre = [], region = [], word = [];
+      for (var k = 0; k < PLACES.length; k++) {
+        var p = PLACES[k];
+        if (p.q === q || aliasNames[p.q]) exact.push(p);
+        else if (p.q.indexOf(q) === 0) { if (pre.length < 7) pre.push(p); }
+        else if (q.length >= 3 && (' ' + p.qa).indexOf(' ' + q) >= 0) { if (region.length < 5) region.push(p); }
+        else if ((' ' + p.q).indexOf(' ' + q) > 0) { if (word.length < 3) word.push(p); }
+      }
+      // Typing a state or country ("New Jersey", "Kerala") lists its biggest cities.
+      return exact.slice(0, 5).concat(pre.slice(0, region.length ? 4 : 7), region, word).slice(0, 7);
+    }
+
+    // ------------------------------------------------------------------ geometry
+    function rad(d) { return d * Math.PI / 180; }
+    function distKm(a, b) {
+      var dLat = rad(b.lat - a.lat), dLon = rad(b.lon - a.lon);
+      var h = Math.sin(dLat / 2) * Math.sin(dLat / 2) + Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(dLon / 2) * Math.sin(dLon / 2);
+      return 2 * EARTH_R * Math.atan2(Math.sqrt(h), Math.sqrt(1 - h));
+    }
+    function convexHull(points) {
+      if (points.length <= 2) return points.slice();
+      var s = points.slice().sort(function (a, b) { return a.lon === b.lon ? a.lat - b.lat : a.lon - b.lon; });
+      var cross = function (o, a, b) { return (a.lon - o.lon) * (b.lat - o.lat) - (a.lat - o.lat) * (b.lon - o.lon); };
+      var lower = [], upper = [], i;
+      for (i = 0; i < s.length; i++) {
+        while (lower.length >= 2 && cross(lower[lower.length - 2], lower[lower.length - 1], s[i]) <= 0) lower.pop();
+        lower.push(s[i]);
+      }
+      for (i = s.length - 1; i >= 0; i--) {
+        while (upper.length >= 2 && cross(upper[upper.length - 2], upper[upper.length - 1], s[i]) <= 0) upper.pop();
+        upper.push(s[i]);
+      }
+      upper.pop(); lower.pop();
+      return lower.concat(upper);
+    }
+    function areaSqKm(hull) {
+      if (hull.length < 3) return 0;
+      var total = 0;
+      for (var i = 0; i < hull.length; i++) {
+        var a = hull[i], b = hull[(i + 1) % hull.length];
+        total += rad(b.lon - a.lon) * (2 + Math.sin(rad(a.lat)) + Math.sin(rad(b.lat)));
+      }
+      return Math.round(Math.abs(total * EARTH_R * EARTH_R / 2));
+    }
+    function fmt(n) { return Math.round(n).toLocaleString('en-IN'); }
+
+    var TIERS = [
+      { min: 0, name: 'Regional Roots' },
+      { min: 50000, name: 'State Hoppers' },
+      { min: 250000, name: 'Cross-Region Voyagers' },
+      { min: 800000, name: 'Pan-India Pioneers', abroad: 'Seven Seas Family' },
+      { min: 2000000, name: 'Kashmir-to-Kanyakumari Clan', abroad: 'Seven Seas Family' },
+      { min: 5000000, name: 'Global Vamsha' }
+    ];
+    function tierName(t, abroad) { return (abroad && t.abroad) || t.name; }
+
+    function compute(card) {
+      var seen = {}, pts = [], root = BYKEY.get(card.n) || null;
+      if (root) { seen[root.key] = 1; pts.push(root); }
+      card.c.forEach(function (e) {
+        var p = BYKEY.get(e[0]);
+        if (p && !seen[p.key]) { seen[p.key] = 1; pts.push(p); }
+      });
+      var hull = convexHull(pts), area = areaSqKm(hull);
+      var span = 0, far = null;
+      for (var i = 0; i < pts.length; i++) for (var j = i + 1; j < pts.length; j++) {
+        var d = distKm(pts[i], pts[j]);
+        if (d > span) { span = d; far = [pts[i], pts[j]]; }
+      }
+      var states = {}, countries = {}, abroad = false;
+      pts.forEach(function (p) {
+        if (p.india) states[p.admin] = 1;
+        else { abroad = true; countries[p.admin.split(', ').pop()] = 1; }
+      });
+      var title, next = null;
+      if (pts.length <= 1) title = 'Deep-Rooted Homebodies';
+      else if (area === 0) title = pts.length === 2 ? 'Two-City Family' : 'Straight-Line Family';
+      if (area > 0) {
+        var ti = 0;
+        for (var k = 0; k < TIERS.length; k++) if (area >= TIERS[k].min) ti = k;
+        title = tierName(TIERS[ti], abroad);
+        for (k = ti + 1; k < TIERS.length; k++) {
+          if (tierName(TIERS[k], abroad) !== title) { next = { name: tierName(TIERS[k], abroad), gap: TIERS[k].min - area, min: TIERS[k].min, from: TIERS[ti].min }; break; }
+        }
+      }
+      return {
+        root: root, pts: pts, hull: hull, area: area, span: span, far: far, abroad: abroad,
+        nStates: Object.keys(states).length, nCountries: Object.keys(countries).length + (Object.keys(states).length ? 1 : 0),
+        title: title, next: next
+      };
+    }
+
+    // ------------------------------------------------------------------ state
+    var SAMPLE = {
+      i: 'sample', t: 'Iyer', n: 'Palakkad, Kerala',
+      c: [['Mumbai, Maharashtra', 'Appa, Amma'], ['Bengaluru, Karnataka', 'Karthik'], ['Delhi, Delhi', 'Siddharth'],
+          ['Kolkata, West Bengal', 'Ramesh chithappa'], ['Varanasi, Uttar Pradesh', 'Nana'], ['Hyderabad, Telangana', 'Tara']]
+    };
+    var cards = {};       // id -> card (own and received)
+    var cur = clone(SAMPLE);
+    var demo = true;      // true while the sample is on screen
+    var rival = null;     // { t, a, k } from a challenge link
+    var inviteFrom = null; // stats snapshot when opened from an invite link
+    var lastWin = null;
+
+    function clone(o) { return JSON.parse(JSON.stringify(o)); }
+    function newId() { return Math.random().toString(36).slice(2, 9); }
+    function newCard() { return { i: newId(), t: '', n: '', c: [], mine: true }; }
+    function hasContent(card) { return !!(card.n || card.c.length); }
+
+    function famName(t) {
+      t = (t || '').trim();
+      if (!t) return 'Our Family';
+      // Typed in all lowercase ("chinni")? Capitalise it for the poster.
+      if (t === t.toLowerCase()) t = t.replace(/(^|[\s'-])([a-z])/g, function (m, a, b) { return a + b.toUpperCase(); });
+      if (/^the\s|family|vamsha|vansh|parivar|khandaan|clan|house/i.test(t)) return t;
+      return 'The ' + t + ' Family';
+    }
+    function famShort(t) {
+      var n = famName(t);
+      return n === 'Our Family' ? 'our family' : n.replace(/^The /, 'the ');
+    }
+
+    function save() {
+      if (demo) return;
+      cards[cur.i] = cur;
+      try { localStorage.setItem(STORE_KEY, JSON.stringify({ cards: cards, cur: cur.i, rival: rival })); } catch (e) {}
+      try {
+        var h = hasContent(cur) ? '#f=' + encodeCard(cur) : ' ';
+        history.replaceState(null, '', location.pathname + location.search.replace(/[?&]via=\w+/, '') + h);
+        ownHash = location.hash;
+      } catch (e) {}
+    }
+    function restore() {
+      try {
+        var s = JSON.parse(localStorage.getItem(STORE_KEY) || 'null');
+        if (!s) return;
+        Object.keys(s.cards || {}).forEach(function (id) { var c = sanitize(s.cards[id]); if (c) { c.mine = !!s.cards[id].mine; cards[id] = c; } });
+        rival = s.rival || null;
+        if (s.cur && cards[s.cur] && hasContent(cards[s.cur])) { cur = cards[s.cur]; demo = false; }
+      } catch (e) {}
+    }
+
+    function b64e(str) {
+      var bytes = new TextEncoder().encode(str), bin = '';
+      for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+      return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    }
+    function b64d(s) {
+      s = s.replace(/-/g, '+').replace(/_/g, '/');
+      while (s.length % 4) s += '=';
+      var bin = atob(s), bytes = new Uint8Array(bin.length);
+      for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return new TextDecoder().decode(bytes);
+    }
+    // Compact link format: id.family.native.city~who.city~who ... with 5-character place codes.
+    // About a quarter the length of the older base64 format, which decodeCard still accepts.
+    function escText(t) {
+      return encodeURIComponent(t).replace(/[._~!'()*]/g, function (c) { return '%' + c.charCodeAt(0).toString(16).toUpperCase(); }).replace(/%20/g, '_');
+    }
+    function unescText(t) { try { return decodeURIComponent(t.replace(/_/g, '%20')); } catch (e) { return ''; } }
+    function encodeCard(c) {
+      var code = function (key) { var p = BYKEY.get(key); return p ? p.code : ''; };
+      return [c.i, escText(c.t), code(c.n)].concat(c.c.map(function (e) { return code(e[0]) + (e[1] ? '~' + escText(e[1]) : ''); })).join('.');
+    }
+    function decodeCompact(str) {
+      var f = str.split('.'), key = function (code) { var p = BYCODE.get(code); return p ? p.key : ''; };
+      return sanitize({ i: f[0], t: unescText(f[1] || ''), n: key(f[2] || ''), c: f.slice(3).map(function (x) { var k = x.split('~'); return [key(k[0]), unescText(k[1] || '')]; }) });
+    }
+    function sanitize(o) {
+      if (!o) return null;
+      if (Array.isArray(o)) o = { i: o[0], t: o[1], n: o[2], c: o[3] };
+      if (!Array.isArray(o.c)) return null;
+      var seen = {}, out = { i: (String(o.i || '').replace(/[^a-z0-9]/gi, '').slice(0, 16) || newId()), t: String(o.t || '').slice(0, 40), n: BYKEY.has(o.n) ? o.n : '', c: [] };
+      o.c.slice(0, 80).forEach(function (e) {
+        if (!Array.isArray(e) || !BYKEY.has(e[0]) || seen[e[0]]) return;
+        seen[e[0]] = 1; out.c.push([e[0], String(e[1] || '').slice(0, 60)]);
+      });
+      return out;
+    }
+    function decodeCard(s) {
+      try { return s.indexOf('.') >= 0 ? decodeCompact(s) : sanitize(JSON.parse(b64d(s))); } catch (e) { return null; }
+    }
+
+    // Union merge: two relatives who each added cities to the same link both survive.
+    function mergeInto(base, inc) {
+      var added = 0, byKey = {};
+      base.c.forEach(function (e) { byKey[e[0]] = e; });
+      inc.c.forEach(function (e) {
+        var mine = byKey[e[0]];
+        if (!mine) { if (e[0] !== base.n) { base.c.push([e[0], e[1]]); added++; } return; }
+        var have = mine[1].split(',').map(function (x) { return x.trim().toLowerCase(); });
+        e[1].split(',').forEach(function (nm) {
+          nm = nm.trim();
+          if (nm && have.indexOf(nm.toLowerCase()) < 0) { mine[1] = (mine[1] ? mine[1] + ', ' : '') + nm; have.push(nm.toLowerCase()); }
+        });
+        mine[1] = mine[1].slice(0, 60);
+      });
+      if (!base.t) base.t = inc.t;
+      if (!base.n) base.n = inc.n;
+      return added;
+    }
+
+    // ------------------------------------------------------------------ map shapes
+    function decodeRings(s) {
+      return s.split(';').map(function (r) {
+        var x = 0, y = 0;
+        return r.split(' ').map(function (p, i) {
+          var c = p.split(',');
+          if (i === 0) { x = +c[0]; y = +c[1]; } else { x += +c[0]; y += +c[1]; }
+          return [x / 100, y / 100];
+        });
+      });
+    }
+    var LAND = decodeRings(D.land), INDIA = decodeRings(D.india);
+
+    // ------------------------------------------------------------------ poster (canvas)
+    var canvas = $('poster'), ctx = canvas.getContext('2d');
+    var W = 1080, H = 1350;
+    var SERIF = '"Playfair Display", Georgia, serif', SANS = 'Inter, system-ui, sans-serif', DEVA = '"Noto Serif Devanagari", serif';
+
+    function rr(x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+    }
+    function fit(text, maxW, weight, family, size, minSize) {
+      do { ctx.font = weight + ' ' + size + 'px ' + family; if (ctx.measureText(text).width <= maxW) return text; size -= 2; } while (size >= minSize);
+      while (text.length > 4 && ctx.measureText(text + '…').width > maxW) text = text.slice(0, -1);
+      return text + '…';
+    }
+
+    var INDIA_BOUNDS = { lon0: 66.5, lon1: 99, lat0: 5.5, lat1: 38 };
+    function bbox(pts) {
+      var b = { lon0: 180, lon1: -180, lat0: 90, lat1: -90 };
+      pts.forEach(function (p) { b.lon0 = Math.min(b.lon0, p.lon); b.lon1 = Math.max(b.lon1, p.lon); b.lat0 = Math.min(b.lat0, p.lat); b.lat1 = Math.max(b.lat1, p.lat); });
+      return b;
+    }
+    // All of India, or a zoomed-in window when the cities sit close together, so a small footprint still fills the map.
+    function indiaView(pts, r) {
+      if (!pts.length) return INDIA_BOUNDS;
+      var b = bbox(pts), kc = Math.cos(rad((b.lat0 + b.lat1) / 2));
+      var need = Math.max((b.lat1 - b.lat0) * 1.7, (b.lon1 - b.lon0) * 1.5 * kc * r.h / r.w, 11);
+      if (need >= 24) return INDIA_BOUNDS;
+      var cy = Math.min(38 - need / 2, Math.max(5.5 + need / 2, (b.lat0 + b.lat1) / 2)), half = need * r.w / r.h / kc / 2;
+      return { lat0: cy - need / 2, lat1: cy + need / 2, lon0: (b.lon0 + b.lon1) / 2 - half, lon1: (b.lon0 + b.lon1) / 2 + half };
+    }
+    function worldView(pts) {
+      var b = bbox(pts.concat([{ lon: 68, lat: 8 }, { lon: 97, lat: 36 }]));
+      var px = (b.lon1 - b.lon0) * 0.08 + 3, py = (b.lat1 - b.lat0) * 0.1 + 3;
+      return { lon0: b.lon0 - px, lon1: b.lon1 + px, lat0: Math.max(-62, b.lat0 - py), lat1: Math.min(78, b.lat1 + py) };
+    }
+    function projector(r, v) {
+      var latC = (v.lat0 + v.lat1) / 2, lonC = (v.lon0 + v.lon1) / 2, k = Math.cos(rad(latC));
+      var s = Math.min(r.w / ((v.lon1 - v.lon0) * k), r.h / (v.lat1 - v.lat0));
+      return function (lon, lat) { return [r.x + r.w / 2 + (lon - lonC) * k * s, r.y + r.h / 2 - (lat - latC) * s]; };
+    }
+
+    // Draws one map view. o: { pts, hull, root, label(p) -> bool, avoid: [rects], scale, radius, thinIndia, emptyHint }
+    function mapView(r, view, o) {
+      var P = projector(r, view), z = o.scale || 1;
+      var ringPath = function (rings) {
+        ctx.beginPath();
+        rings.forEach(function (ring) {
+          ring.forEach(function (pt, i) { var q = P(pt[0], pt[1]); if (i) ctx.lineTo(q[0], q[1]); else ctx.moveTo(q[0], q[1]); });
+          ctx.closePath();
+        });
+      };
+      ctx.save();
+      rr(r.x, r.y, r.w, r.h, o.radius); ctx.clip();
+      ctx.fillStyle = '#EFE6CF'; ctx.fillRect(r.x, r.y, r.w, r.h);
+      ringPath(LAND); ctx.fillStyle = '#E2D3AD'; ctx.fill();
+      ringPath(INDIA); ctx.fillStyle = '#FFFBF0'; ctx.fill();
+      ctx.lineJoin = 'round'; ctx.strokeStyle = '#B5892E'; ctx.lineWidth = o.thinIndia ? 1.5 : 2.5; ctx.stroke();
+
+      var pos = o.pts.map(function (p) { var q = P(p.lon, p.lat); return { p: p, x: q[0], y: q[1] }; });
+      var at = function (p) { for (var i = 0; i < pos.length; i++) if (pos[i].p === p) return pos[i]; };
+
+      if (o.hull && o.hull.length >= 2) {
+        ctx.beginPath();
+        o.hull.forEach(function (p, i) { var q = at(p); if (i) ctx.lineTo(q.x, q.y); else ctx.moveTo(q.x, q.y); });
+        ctx.closePath();
+        if (o.hull.length >= 3) { ctx.fillStyle = 'rgba(197,155,39,0.30)'; ctx.fill(); }
+        ctx.setLineDash([12, 8]); ctx.strokeStyle = '#A9791A'; ctx.lineWidth = 3; ctx.stroke(); ctx.setLineDash([]);
+      }
+      var ro = o.root && at(o.root);
+      if (ro) {
+        ctx.strokeStyle = 'rgba(125,25,32,0.75)'; ctx.lineWidth = 2.5 * z;
+        pos.forEach(function (c) {
+          if (c === ro) return;
+          var mx = (ro.x + c.x) / 2, my = (ro.y + c.y) / 2, dx = c.x - ro.x, dy = c.y - ro.y;
+          ctx.beginPath(); ctx.moveTo(ro.x, ro.y); ctx.quadraticCurveTo(mx - dy * 0.16, my + dx * 0.16, c.x, c.y); ctx.stroke();
+        });
+      }
+      // Root pin is drawn last so it is never buried under its neighbours.
+      pos.slice().sort(function (a, b) { return (a === ro) - (b === ro); }).forEach(function (c) {
+        var isRoot = c === ro;
+        ctx.beginPath(); ctx.arc(c.x, c.y, (isRoot ? 20 : 14) * z, 0, 7); ctx.fillStyle = isRoot ? 'rgba(197,155,39,0.35)' : 'rgba(125,25,32,0.2)'; ctx.fill();
+        ctx.beginPath(); ctx.arc(c.x, c.y, (isRoot ? 11 : 8) * z, 0, 7); ctx.fillStyle = isRoot ? '#C59B27' : '#8B1E24'; ctx.fill();
+        ctx.lineWidth = 3 * z; ctx.strokeStyle = isRoot ? '#4A1216' : '#FFFDF8'; ctx.stroke();
+      });
+
+      // Labels: root first, then the outline cities, then the rest; skip any that would overlap.
+      var rank = function (c) { return c === ro ? 0 : o.hull && o.hull.indexOf(c.p) >= 0 ? 1 : 2; };
+      var order = pos.filter(function (c) { return !o.label || o.label(c.p); }).sort(function (a, b) { return rank(a) - rank(b); });
+      var boxes = pos.map(function (c) { return [c.x - 11 * z, c.y - 11 * z, 22 * z, 22 * z, c]; }).concat((o.avoid || []).map(function (a) { return [a.x, a.y, a.w, a.h, null]; }));
+      ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
+      order.forEach(function (c) {
+        var isRoot = c === ro, text = (isRoot ? '★ ' : '') + c.p.name;
+        ctx.font = '700 ' + Math.round((isRoot ? 25 : 22) * (z < 1 ? 0.88 : 1)) + 'px ' + SANS;
+        var tw = ctx.measureText(text).width + 20, th = (isRoot ? 38 : 34) * (z < 1 ? 0.88 : 1), g = (isRoot ? 16 : 13) * z;
+        var cands = [[c.x + g, c.y - th / 2], [c.x - g - tw, c.y - th / 2], [c.x - tw / 2, c.y - g - th], [c.x - tw / 2, c.y + g],
+                     [c.x + g, c.y - th - 2], [c.x + g, c.y + 2], [c.x - g - tw, c.y - th - 2], [c.x - g - tw, c.y + 2],
+                     [c.x + g * 2.6, c.y - th * 1.5], [c.x + g * 2.6, c.y + th * 0.5], [c.x - g * 2.6 - tw, c.y - th * 1.5], [c.x - g * 2.6 - tw, c.y + th * 0.5]];
+        for (var i = 0; i < cands.length; i++) {
+          var bx = cands[i][0], by = cands[i][1];
+          if (bx < r.x + 6 || by < r.y + 6 || bx + tw > r.x + r.w - 6 || by + th > r.y + r.h - 6) continue;
+          var hit = boxes.some(function (b) { return b[4] !== c && bx < b[0] + b[2] && bx + tw > b[0] && by < b[1] + b[3] && by + th > b[1]; });
+          if (hit) continue;
+          boxes.push([bx, by, tw, th, null]);
+          rr(bx, by, tw, th, 9); ctx.fillStyle = isRoot ? '#4A1216' : 'rgba(255,253,248,0.94)'; ctx.fill();
+          if (!isRoot) { ctx.strokeStyle = '#C59B27'; ctx.lineWidth = 1.5; ctx.stroke(); }
+          ctx.fillStyle = isRoot ? '#FDE68A' : '#3D0E12'; ctx.fillText(text, bx + 10, by + th / 2 + 1);
+          break;
+        }
+      });
+
+      if (o.emptyHint) {
+        ctx.textAlign = 'center'; ctx.font = '700 34px ' + SERIF; ctx.fillStyle = 'rgba(74,18,22,0.75)';
+        ctx.fillText('Add your native place and cities', r.x + r.w / 2, r.y + r.h - 70);
+        ctx.font = '500 24px ' + SANS; ctx.fillText('to see your family footprint', r.x + r.w / 2, r.y + r.h - 32);
+      }
+      ctx.restore();
+    }
+
+    function drawMap(st, r) {
+      if (!st.abroad) {
+        mapView(r, indiaView(st.pts, r), { pts: st.pts, hull: st.hull, root: st.root, radius: 22, emptyHint: !st.pts.length });
+      } else {
+        // Family abroad: world map for the big picture, plus a zoomed India box so the cities back home stay readable.
+        var home = st.pts.filter(function (p) { return p.india; }), view = worldView(st.pts), inset = null;
+        if (home.length >= 2) {
+          var P = projector(r, view), S = 290, m = 14;
+          var corners = [[r.x + m, r.y + r.h - S - m], [r.x + r.w - S - m, r.y + r.h - S - m], [r.x + m, r.y + m], [r.x + r.w - S - m, r.y + m]];
+          var best = -1, bestHits = 1e9;
+          corners.forEach(function (c, i) {
+            var hits = 0;
+            st.pts.forEach(function (p) { var q = P(p.lon, p.lat); if (q[0] > c[0] - 150 && q[0] < c[0] + S + 150 && q[1] > c[1] - 40 && q[1] < c[1] + S + 40) hits++; });
+            if (hits < bestHits) { bestHits = hits; best = i; }
+          });
+          inset = { x: corners[best][0], y: corners[best][1], w: S, h: S };
+        }
+        mapView(r, view, {
+          pts: st.pts, hull: st.hull, root: st.root, radius: 22, thinIndia: true, avoid: inset ? [inset] : [],
+          label: function (p) { return !inset || !p.india; }
+        });
+        if (inset) {
+          ctx.save();
+          ctx.shadowColor = 'rgba(60,20,10,0.28)'; ctx.shadowBlur = 18; ctx.shadowOffsetY = 4;
+          rr(inset.x, inset.y, inset.w, inset.h, 16); ctx.fillStyle = '#EFE6CF'; ctx.fill();
+          ctx.restore();
+          mapView(inset, indiaView(home, inset), { pts: home, root: st.root && st.root.india ? st.root : null, radius: 16, scale: 0.8 });
+          rr(inset.x, inset.y, inset.w, inset.h, 16); ctx.strokeStyle = '#7D1920'; ctx.lineWidth = 2.5; ctx.stroke();
+          ctx.font = '700 15px ' + SANS; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+          var tag = 'BACK HOME', tgw = ctx.measureText(tag).width + 18;
+          rr(inset.x + 10, inset.y + 10, tgw, 26, 13); ctx.fillStyle = '#7D1920'; ctx.fill();
+          ctx.fillStyle = '#FDE68A'; ctx.fillText(tag, inset.x + 19, inset.y + 24);
+        }
+      }
+      ctx.textBaseline = 'alphabetic';
+      rr(r.x, r.y, r.w, r.h, 22); ctx.strokeStyle = '#C59B27'; ctx.lineWidth = 2; ctx.stroke();
+    }
+
+    function cityLines(card, st, maxW) {
+      ctx.font = '500 23px ' + SANS;
+      var who = {};
+      card.c.forEach(function (e) { who[e[0]] = e[1]; });
+      var build = function (withNames) {
+        return st.pts.map(function (p) {
+          return p.name + (p === st.root ? ' ★' : '') + (withNames && who[p.key] ? ' (' + who[p.key] + ')' : '');
+        });
+      };
+      var wrap = function (items) {
+        var lines = [''], used = 0;
+        for (var i = 0; i < items.length; i++) {
+          var piece = (lines[lines.length - 1] ? '  ·  ' : '') + items[i];
+          if (ctx.measureText(lines[lines.length - 1] + piece).width > maxW) {
+            if (lines.length === 2) {
+              var more = '  +' + (items.length - used) + ' more';
+              while (lines[1] && ctx.measureText(lines[1] + more).width > maxW) { lines[1] = lines[1].replace(/\s*·?\s*[^·]*$/, ''); used--; more = '  +' + (items.length - used) + ' more'; }
+              lines[1] += more; return { lines: lines, full: false };
+            }
+            lines.push(items[i]);
+          } else lines[lines.length - 1] += piece;
+          used++;
+        }
+        return { lines: lines, full: true };
+      };
+      var a = wrap(build(true));
+      return (a.full ? a : wrap(build(false))).lines;
+    }
+
+    function draw() {
+      var card = cur, st = compute(card);
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.textBaseline = 'alphabetic';
+      // paper
+      ctx.fillStyle = '#FBF7EE'; ctx.fillRect(0, 0, W, H);
+      var g = ctx.createRadialGradient(W / 2, 0, 0, W / 2, 0, 900);
+      g.addColorStop(0, 'rgba(197,155,39,0.20)'); g.addColorStop(1, 'rgba(197,155,39,0)');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+      g = ctx.createRadialGradient(W, H, 0, W, H, 800);
+      g.addColorStop(0, 'rgba(145,35,44,0.10)'); g.addColorStop(1, 'rgba(145,35,44,0)');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+      rr(22, 22, W - 44, H - 44, 26); ctx.strokeStyle = '#7D1920'; ctx.lineWidth = 4; ctx.stroke();
+      rr(34, 34, W - 68, H - 68, 18); ctx.strokeStyle = '#C59B27'; ctx.lineWidth = 2; ctx.stroke();
+
+      // header
+      ctx.textAlign = 'center';
+      ctx.font = '700 22px ' + DEVA;
+      var pill = 'वंशवृक्ष  ·  VANSHCARD', pw = ctx.measureText(pill).width + 44;
+      rr(W / 2 - pw / 2, 62, pw, 44, 22); ctx.fillStyle = '#7D1920'; ctx.fill();
+      ctx.fillStyle = '#FDE68A'; ctx.textBaseline = 'middle'; ctx.fillText(pill, W / 2, 85); ctx.textBaseline = 'alphabetic';
+
+      ctx.fillStyle = '#3D0E12';
+      ctx.fillText(fit(famName(card.t), 940, '700', SERIF, 78, 44), W / 2, 188);
+      ctx.fillStyle = '#7D1920';
+      var roots = st.root ? '★  Roots in ' + st.root.name + ', ' + st.root.admin : 'Our family footprint';
+      ctx.fillText(fit(roots, 900, '600', SANS, 29, 20), W / 2, 238);
+
+      drawMap(st, { x: 70, y: 268, w: 940, h: 540 });
+
+      // score
+      ctx.textAlign = 'center';
+      ctx.font = '700 23px ' + SANS; ctx.fillStyle = '#8A6A1C';
+      var big, unit, sub;
+      if (st.area > 0) {
+        ctx.fillText('FAMILY FOOTPRINT', W / 2, 858);
+        big = fmt(st.area); unit = ' sq. km';
+        var ratio = st.area / INDIA_AREA;
+        sub = ratio >= 1.05 ? (ratio >= 10 ? Math.round(ratio) : ratio.toFixed(1)) + '× the size of India'
+          : ratio >= 0.001 ? 'as large as ' + (ratio * 100 < 1 ? (ratio * 100).toFixed(1) : Math.round(ratio * 100)) + '% of India'
+          : 'a close-knit corner of the map';
+      } else if (st.span > 0) {
+        ctx.fillText('FARTHEST APART', W / 2, 858);
+        big = fmt(st.span); unit = ' km';
+        sub = st.far[0].name + '  ↔  ' + st.far[1].name;
+      } else {
+        ctx.fillText('FAMILY FOOTPRINT', W / 2, 858);
+        big = st.pts.length ? '1 city' : '0'; unit = st.pts.length ? '' : ' sq. km';
+        sub = st.pts.length ? 'all roots, no branches yet' : 'waiting for your cities';
+      }
+      ctx.font = '700 112px ' + SERIF; var bw = ctx.measureText(big).width;
+      ctx.font = '600 40px ' + SANS; var uw = ctx.measureText(unit).width;
+      var sx = W / 2 - (bw + uw) / 2;
+      ctx.textAlign = 'left';
+      ctx.font = '700 112px ' + SERIF; ctx.fillStyle = '#4A1216'; ctx.fillText(big, sx, 962);
+      ctx.font = '600 40px ' + SANS; ctx.fillStyle = '#7D1920'; ctx.fillText(unit, sx + bw, 962);
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#5C4A3F'; ctx.fillText(fit(sub, 900, '500', SANS, 29, 20), W / 2, 1008);
+
+      // title ribbon
+      var tt = fit(st.title, 760, '700', SERIF, 42, 26), tw = Math.max(420, ctx.measureText(tt).width + 110);
+      g = ctx.createLinearGradient(W / 2 - tw / 2, 0, W / 2 + tw / 2, 0); g.addColorStop(0, '#7D1920'); g.addColorStop(1, '#4A1216');
+      rr(W / 2 - tw / 2, 1036, tw, 74, 37); ctx.fillStyle = g; ctx.fill();
+      ctx.strokeStyle = '#C59B27'; ctx.lineWidth = 2; ctx.stroke();
+      ctx.fillStyle = '#FDE68A'; ctx.textBaseline = 'middle'; ctx.fillText(tt, W / 2, 1075); ctx.textBaseline = 'alphabetic';
+
+      // stats + cities
+      var n = st.pts.length, bits = [n + (n === 1 ? ' city' : ' cities')];
+      if (st.abroad) bits.push(st.nCountries + (st.nCountries === 1 ? ' country' : ' countries'));
+      else if (st.nStates) bits.push(st.nStates + (st.nStates === 1 ? ' state' : ' states'));
+      if (st.area > 0 && st.far) bits.push('farthest apart ' + fmt(st.span) + ' km (' + st.far[0].name + ' ↔ ' + st.far[1].name + ')');
+      ctx.fillStyle = '#3D0E12';
+      ctx.fillText(fit(bits.join('   •   '), 940, '600', SANS, 26, 18), W / 2, 1156);
+      ctx.fillStyle = '#6B5E55'; ctx.font = '500 23px ' + SANS;
+      cityLines(card, st, 920).forEach(function (line, i) { ctx.font = '500 23px ' + SANS; ctx.fillText(line, W / 2, 1196 + i * 32); });
+
+      // footer
+      ctx.strokeStyle = 'rgba(197,155,39,0.7)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(120, 1250); ctx.lineTo(W - 120, 1250); ctx.stroke();
+      var host = /^https?:/.test(location.protocol) ? location.host : 'VanshCard';
+      ctx.fillStyle = '#7D1920';
+      ctx.fillText(fit('Can your family beat this?   Make yours free at ' + host, 920, '700', SANS, 26, 18), W / 2, 1292);
+
+      if (demo) {
+        ctx.save(); ctx.translate(W - 150, 150); ctx.rotate(Math.PI / 4);
+        ctx.fillStyle = 'rgba(125,25,32,0.9)'; ctx.fillRect(-230, -26, 460, 52);
+        ctx.fillStyle = '#FDE68A'; ctx.font = '700 26px ' + SANS; ctx.textBaseline = 'middle'; ctx.fillText('SAMPLE FAMILY', 0, 1);
+        ctx.restore();
+      }
+      canvas.setAttribute('aria-label', famName(card.t) + ' footprint poster: ' + (st.area ? fmt(st.area) + ' sq. km, ' : '') + n + ' cities, ' + st.title);
+      return st;
+    }
+
+    // ------------------------------------------------------------------ UI
+    var inFamily = $('in-family'), inNative = $('in-native'), inCity = $('in-city');
+    var stats = null, blob = null, blobTimer = null, raf = 0;
+
+    function toast(msg, ms) {
+      var t = $('toast'); t.textContent = msg; t.classList.add('show');
+      clearTimeout(toast.t); toast.t = setTimeout(function () { t.classList.remove('show'); }, ms || 3600);
+    }
+    function track(name) {
+      try { if (window.gtag) window.gtag('event', name); if (window.plausible) window.plausible(name); } catch (e) {}
+    }
+
+    function render() {
+      stats = draw();
+      blob = null; clearTimeout(blobTimer);
+      blobTimer = setTimeout(function () { canvas.toBlob(function (b) { blob = b; }, 'image/png'); }, 250);
+      renderNudge(); renderBanners();
+    }
+    function schedule() { cancelAnimationFrame(raf); raf = requestAnimationFrame(render); }
+
+    function ensureOwn() {
+      if (!demo) return;
+      cur = newCard(); demo = false; renderRows();
+    }
+
+    function renderRows() {
+      var ul = $('rows'); ul.textContent = '';
+      if (demo) return;
+      cur.c.forEach(function (e) {
+        var p = BYKEY.get(e[0]); if (!p) return;
+        var li = document.createElement('li');
+        var city = document.createElement('div'); city.className = 'city'; city.textContent = p.name;
+        var sm = document.createElement('small'); sm.textContent = p.admin; city.appendChild(sm);
+        var who = document.createElement('input'); who.type = 'text'; who.maxLength = 60; who.value = e[1];
+        who.placeholder = 'Who lives here? (optional)'; who.setAttribute('aria-label', 'Who lives in ' + p.name);
+        who.addEventListener('input', function () { e[1] = who.value; save(); schedule(); });
+        var x = document.createElement('button'); x.className = 'x'; x.type = 'button'; x.textContent = '×'; x.setAttribute('aria-label', 'Remove ' + p.name);
+        x.addEventListener('click', function () { cur.c.splice(cur.c.indexOf(e), 1); lastWin = null; save(); renderRows(); schedule(); });
+        li.appendChild(city); li.appendChild(who); li.appendChild(x); ul.appendChild(li);
+      });
+    }
+
+    function renderNudge() {
+      var el = $('nudge'), st = stats, n = st.pts.length, html;
+      if (demo) html = 'This is a sample. <b>Type your family name or native place</b> to start yours.';
+      else if (n === 0) html = 'Start with your <b>native place</b>, then add the cities your family lives in.';
+      else if (n < 3) html = 'Add <b>' + (3 - n) + ' more ' + (3 - n === 1 ? 'city' : 'cities') + '</b> to unlock your footprint area.';
+      else if (st.area === 0) html = 'Your cities sit in a straight line. Add one off to the side to open up the map.';
+      else if (st.next) {
+        var pct = Math.max(4, Math.min(100, (st.area - st.next.from) / (st.next.min - st.next.from) * 100));
+        html = '<b>' + fmt(st.next.gap) + ' sq. km</b> more to become <b>' + st.next.name + '</b>. Who lives farthest away? The family group knows.' +
+          '<div class="bar"><i style="width:' + pct.toFixed(0) + '%"></i></div>';
+      } else html = 'Top title reached: <b>' + st.title + '</b>. Now challenge another family to beat it.';
+      el.innerHTML = html;
+
+      var win = $('win');
+      if (lastWin && !demo) { win.hidden = false; win.innerHTML = lastWin; } else win.hidden = true;
+      $('btn-new').hidden = demo || !hasContent(cur);
+    }
+
+    function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
+
+    function renderBanners() {
+      var inv = $('invite-banner'), rv = $('rival-banner'), vs = $('versus'), hero = $('hero');
+      var showInvite = !!inviteFrom && !demo, showRival = !!rival && !showInvite;
+      hero.hidden = showInvite || showRival;
+      inv.hidden = !showInvite; rv.hidden = !showRival;
+      if (showInvite) {
+        inv.innerHTML = '<h1 class="serif">' + esc(famName(cur.t)) + '</h1><p>' +
+          (stats.area ? 'Footprint so far: <b>' + fmt(stats.area) + ' sq. km</b> across ' + stats.pts.length + ' cities. ' : stats.pts.length + ' ' + (stats.pts.length === 1 ? 'city' : 'cities') + ' so far. ') +
+          '<b>Add the city you live in</b> to stretch the family map, then send it back to the group.</p>';
+        $('city-label').textContent = 'Which city do you live in?';
+      } else $('city-label').textContent = 'Where does the family live now?';
+      if (showRival) {
+        rv.innerHTML = '<h1 class="serif">Can your family beat this?</h1><p><b>' + esc(famName(rival.t)) + '</b> covers <b>' + fmt(rival.a) +
+          ' sq. km</b> across ' + rival.k + ' cities. Add your family\'s cities and see who has spread farther.</p>';
+      }
+      if (rival && !demo && stats.pts.length) {
+        var diff = stats.area - rival.a;
+        vs.hidden = false;
+        vs.innerHTML = '<button class="close" aria-label="Dismiss" id="vs-close">×</button>' +
+          (diff > 0
+            ? '<b>You are ahead.</b> Your ' + fmt(stats.area) + ' sq. km beats ' + esc(famShort(rival.t)) + ' by <b>' + fmt(diff) + ' sq. km</b>. Use "Challenge another family" to let them know.'
+            : '<b>' + fmt(-diff + 1) + ' sq. km to go</b> to beat ' + esc(famShort(rival.t)) + ' (' + fmt(rival.a) + ' sq. km). Add more cities, or ask your family group who lives farthest away.');
+        $('vs-close').onclick = function () { rival = null; save(); schedule(); };
+      } else vs.hidden = true;
+    }
+
+    function renderSwitch() {
+      var sel = $('card-switch'), ids = Object.keys(cards).filter(function (id) { return hasContent(cards[id]); });
+      sel.hidden = ids.length < 2; sel.textContent = '';
+      ids.forEach(function (id) {
+        var o = document.createElement('option'); o.value = id; o.textContent = famName(cards[id].t); o.selected = !demo && id === cur.i; sel.appendChild(o);
+      });
+    }
+    $('card-switch').addEventListener('change', function (e) {
+      if (!cards[e.target.value]) return;
+      cur = cards[e.target.value]; demo = false; inviteFrom = null; lastWin = null; syncInputs(); save(); renderRows(); schedule();
+    });
+    $('btn-new').addEventListener('click', function () {
+      cur = newCard(); demo = false; inviteFrom = null; lastWin = null; syncInputs(); renderRows(); renderSwitch(); schedule(); inFamily.focus();
+    });
+
+    function syncInputs() {
+      inFamily.value = demo ? '' : cur.t;
+      var p = !demo && BYKEY.get(cur.n);
+      inNative.value = p ? p.key : '';
+    }
+
+    inFamily.addEventListener('input', function () {
+      ensureOwn(); cur.t = inFamily.value.slice(0, 40); save(); schedule();
+    });
+
+    // Autocomplete: suggestions only, so every city on the map has real coordinates.
+    function autocomplete(input, list, onPick, onBlurReset) {
+      var items = [], active = 0;
+      function close() { list.hidden = true; list.textContent = ''; items = []; }
+      function show() {
+        var text = input.value;
+        items = searchPlaces(text); active = 0; list.textContent = '';
+        if (norm(text).length < 2) { list.hidden = true; return; }
+        if (!items.length) {
+          var d = document.createElement('div'); d.className = 'none';
+          d.textContent = 'No match. Try the nearest bigger town or the district headquarters.';
+          list.appendChild(d); list.hidden = false; return;
+        }
+        items.forEach(function (p, i) {
+          var b = document.createElement('button'); b.type = 'button'; if (i === 0) b.className = 'on';
+          var n = document.createElement('b'); n.textContent = p.name;
+          var a = document.createElement('small'); a.textContent = p.admin;
+          b.appendChild(n); b.appendChild(a);
+          b.addEventListener('mousedown', function (ev) { ev.preventDefault(); });
+          b.addEventListener('click', function () { close(); onPick(p); });
+          list.appendChild(b);
+        });
+        list.hidden = false;
+      }
+      input.addEventListener('input', show);
+      input.addEventListener('focus', function () { input.select(); });
+      input.addEventListener('keydown', function (e) {
+        if (list.hidden || !items.length) return;
+        if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+          e.preventDefault();
+          active = (active + (e.key === 'ArrowDown' ? 1 : items.length - 1)) % items.length;
+          Array.prototype.forEach.call(list.children, function (c, i) { c.className = i === active ? 'on' : ''; });
+        } else if (e.key === 'Enter') { e.preventDefault(); var p = items[active]; close(); onPick(p); }
+        else if (e.key === 'Escape') close();
+      });
+      input.addEventListener('blur', function () {
+        setTimeout(function () { if (document.activeElement === input) return; close(); if (onBlurReset) onBlurReset(); }, 150);
+      });
+    }
+
+    function describeGain(before, after, place) {
+      var gain = after.area - before.area, msg;
+      if (before.area === 0 && after.area > 0) msg = '<b>Footprint unlocked: ' + fmt(after.area) + ' sq. km.</b> ' + esc(place.name) + ' opened up the map.';
+      else if (gain > 0) msg = '<b>+' + fmt(gain) + ' sq. km.</b> ' + esc(place.name) + ' stretched the family footprint to ' + fmt(after.area) + ' sq. km.';
+      else if (after.area > 0) msg = esc(place.name) + ' is inside the footprint already, so the area stays the same. Someone farther out will grow it.';
+      else return null;
+      if (after.title !== before.title && after.area > 0) msg += ' New title: <b>' + esc(after.title) + '</b>.';
+      if (inviteFrom) msg += ' Now send it back to the group so the next person can add theirs.';
+      return msg;
+    }
+
+    autocomplete(inNative, $('ac-native'), function (p) {
+      ensureOwn();
+      var before = compute(cur);
+      cur.n = p.key;
+      cur.c = cur.c.filter(function (e) { return e[0] !== p.key; });
+      inNative.value = p.key; inNative.blur();
+      lastWin = describeGain(before, compute(cur), p);
+      save(); renderRows(); renderSwitch(); schedule(); track('set_native');
+    }, syncInputs0);
+    function syncInputs0() { var p = !demo && BYKEY.get(cur.n); inNative.value = p ? p.key : ''; }
+
+    autocomplete(inCity, $('ac-city'), function (p) {
+      ensureOwn();
+      inCity.value = '';
+      if (cur.n === p.key || cur.c.some(function (e) { return e[0] === p.key; })) { toast(p.name + ' is already on the map. Add a name next to it if you like.'); return; }
+      var before = compute(cur);
+      cur.c.push([p.key, '']);
+      var after = compute(cur);
+      lastWin = describeGain(before, after, p);
+      save(); renderRows(); renderSwitch(); schedule(); track('add_city');
+      var gain = after.area - before.area;
+      toast(gain > 0 ? '+' + fmt(gain) + ' sq. km with ' + p.name + '!' : p.name + ' added.');
+    });
+
+    // ------------------------------------------------------------------ sharing
+    function baseUrl() { return location.href.split('#')[0].split('?')[0]; }
+    function inviteUrl() { return baseUrl() + '?via=invite#f=' + encodeCard(cur); }
+    function challengeUrl() {
+      return baseUrl() + '?via=challenge#vs=' + b64e(JSON.stringify([cur.t, stats.area, stats.pts.length]));
+    }
+    function inviteText() {
+      var st = stats, lines = ['🌳 I mapped ' + famShort(cur.t) + ' on VanshCard!'];
+      if (st.area) {
+        lines.push('We cover *' + fmt(st.area) + ' sq. km* across ' + st.pts.length + ' cities. Our title: *' + st.title + '*.');
+        if (st.next) lines.push('Just ' + fmt(st.next.gap) + ' sq. km more and we become ' + st.next.name + '.');
+      } else lines.push('We have ' + st.pts.length + ' ' + (st.pts.length === 1 ? 'city' : 'cities') + ' so far. A few more and we unlock our footprint area.');
+      lines.push('Tap the link, add your city (10 seconds, no sign-up) and send it back here 👇');
+      lines.push(inviteUrl());
+      return lines.join('\n');
+    }
+    function challengeText() {
+      var st = stats;
+      return ['🗺️ ' + famName(cur.t) + ' covers *' + fmt(st.area) + ' sq. km* (' + st.title + ').',
+        'Can your family beat that? Takes 30 seconds, no sign-up 👇', challengeUrl()].join('\n');
+    }
+    function fileName() { return (norm(cur.t).replace(/ /g, '-') || 'family') + '-footprint.png'; }
+    function download(b) {
+      var a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = fileName();
+      document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+    }
+    function ready(needArea) {
+      if (demo || !stats.pts.length) { toast('Add your native place and a city first.'); (demo || !cur.n ? inNative : inCity).focus(); return false; }
+      if (needArea && !stats.area) { toast('Add at least 3 cities to get a footprint score to challenge with.'); inCity.focus(); return false; }
+      return true;
+    }
+    function withBlob(fn) { if (blob) fn(blob); else canvas.toBlob(function (b) { blob = b; fn(b); }, 'image/png'); }
+
+    function canShareFiles() {
+      try { return !!(navigator.canShare && navigator.canShare({ files: [new File([''], 'a.png', { type: 'image/png' })] })); } catch (e) { return false; }
+    }
+    function share(kind) {
+      if (!ready(kind === 'challenge')) return;
+      var text = kind === 'invite' ? inviteText() : challengeText();
+      track('share_' + kind);
+      if (!canShareFiles()) {
+        // Desktop and older browsers: open WhatsApp with the message now (still inside the click), then save the poster.
+        window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank', 'noopener');
+        withBlob(download);
+        toast('Message opened in WhatsApp and the poster is downloaded. Attach the poster to it.', 6000);
+        return;
+      }
+      try { if (navigator.clipboard) navigator.clipboard.writeText(text).catch(function () {}); } catch (e) {}
+      withBlob(function (b) {
+        navigator.share({ files: [new File([b], fileName(), { type: 'image/png' })], text: text }).then(function () {
+          toast('If the message is missing under the poster, just paste. It is copied.', 5000);
+        }).catch(function (err) {
+          if (err && err.name === 'AbortError') return;
+          toast('Could not open sharing. Tap the button once more.');
+        });
+      });
+    }
+
+    $('btn-invite').addEventListener('click', function () { share('invite'); });
+    $('btn-challenge').addEventListener('click', function () { share('challenge'); });
+    $('btn-download').addEventListener('click', function () {
+      if (!ready(false)) return;
+      track('download'); withBlob(download); toast('Poster downloaded.');
+    });
+    $('btn-copy').addEventListener('click', function () {
+      if (!ready(false)) return;
+      track('copy_link');
+      var url = inviteUrl();
+      var done = function () { toast('Family link copied. Anyone who opens it can add their city.'); };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(done, legacy); else legacy();
+      function legacy() {
+        var t = document.createElement('textarea'); t.value = url; t.style.position = 'fixed'; t.style.opacity = '0';
+        document.body.appendChild(t); t.select();
+        try { document.execCommand('copy'); done(); } catch (e) { toast('Copy the link from the address bar.'); }
+        t.remove();
+      }
+    });
+
+    // ------------------------------------------------------------------ boot
+    var ownHash = null;
+    function ingestHash() {
+      var h = location.hash;
+      if (h === ownHash) return;
+      if (h.indexOf('#f=') === 0) {
+        var inc = decodeCard(h.slice(3));
+        if (inc) {
+          var known = cards[inc.i], added = 0;
+          if (known) { added = mergeInto(known, inc); cur = known; }
+          else { cur = inc; cards[inc.i] = inc; }
+          demo = false; inviteFrom = null; lastWin = null;
+          if (!cur.mine) { inviteFrom = compute(cur); track('open_invite'); }
+          if (known && added) setTimeout(function () { toast('Merged ' + added + ' new ' + (added === 1 ? 'city' : 'cities') + ' from this link into your saved card.', 5000); }, 600);
+        }
+      } else if (h.indexOf('#vs=') === 0) {
+        try {
+          var r = JSON.parse(b64d(h.slice(4)));
+          if (isFinite(+r[1])) { rival = { t: String(r[0] || '').slice(0, 40), a: Math.max(0, Math.round(+r[1])), k: Math.max(0, Math.round(+r[2]) || 0) }; track('open_challenge'); }
+        } catch (e) {}
+        if (demo) { cur = newCard(); demo = false; }
+        try { history.replaceState(null, '', location.pathname); } catch (e) {}
+      }
+    }
+    function boot() {
+      restore();
+      ingestHash();
+      if (/[?&]poster=1/.test(location.search)) document.body.classList.add('poster-only');
+      syncInputs(); renderRows(); renderSwitch(); render();
+      if (!demo) save();
+      if (inviteFrom) setTimeout(function () { try { inCity.focus({ preventScroll: true }); } catch (e) {} }, 300);
+
+      if (document.fonts && document.fonts.load) {
+        Promise.all([
+          document.fonts.load('700 40px "Playfair Display"'), document.fonts.load('700 20px Inter'),
+          document.fonts.load('500 20px Inter'), document.fonts.load('600 20px Inter'),
+          document.fonts.load('700 20px "Noto Serif Devanagari"', 'वंशवृक्ष')
+        ]).then(schedule, schedule);
+      }
+    }
+    boot();
+    // A second family link pasted into the same tab: merge it without a reload.
+    window.addEventListener('hashchange', function () {
+      if (location.hash === ownHash) return;
+      ingestHash(); syncInputs(); renderRows(); renderSwitch(); render(); if (!demo) save();
+    });
+  })();
+  </script>
+</body>
+</html>
